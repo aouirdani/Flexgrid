@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "Pour citer le logiciel, utilisez ces métadonnées ; aucune publication scientifique associée n'est encore déclarée."
+type: software
+title: FlexiGrid-FR
+authors:
+  - name: FlexiGrid-FR contributors
+version: 0.1.0.dev0
+license: Apache-2.0
+abstract: >-
+  Socle logiciel de recherche pour la flexibilité énergétique simulée des
+  ressources distribuées. Sprint 0 : modèle batterie déterministe indépendant
+  du solveur. Aucune garantie de livraison réelle.
+# Ajouter repository-code et DOI uniquement après leur création et vérification.

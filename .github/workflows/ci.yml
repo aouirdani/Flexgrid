@@ -1,0 +1,46 @@
+name: Scientific core
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.10.4"
+          python-version: "3.12"
+          enable-cache: true
+      - name: Require a reviewed, reproducible lockfile
+        run: uv lock --check
+      - name: Install only development dependencies and the package
+        run: uv sync --locked --group dev
+      - run: uv run --locked ruff check .
+      - run: uv run --locked ruff format --check .
+      - run: uv run --locked mypy
+      - run: uv run --locked pytest
+      - name: Check packaging
+        run: uv build
+
+  compose:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate Compose without starting services
+        env:
+          POSTGRES_PASSWORD: syntax-check-only
+          REDIS_PASSWORD: syntax-check-only
+          QDRANT_API_KEY: syntax-check-only
+        run: docker compose --env-file .env.example config --quiet

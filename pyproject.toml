@@ -1,0 +1,93 @@
+[build-system]
+requires = ["setuptools==84.2.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "flexigrid-fr"
+version = "0.1.0.dev0"
+description = "Research tools for simulated, network-constrained energy flexibility"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "FlexiGrid-FR contributors" }]
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "mypy>=1.15,<2",
+    "pytest>=8.3,<10",
+    "pytest-cov>=6,<8",
+    "ruff>=0.11,<1",
+]
+api = ["fastapi>=0.115,<1", "pydantic>=2.10,<3", "uvicorn>=0.34,<1"]
+energy = ["pandapower>=3.0,<4", "pyomo>=6.9,<7", "highspy>=1.9,<2", "networkx>=3.4,<4"]
+data = [
+    "numpy>=2.0,<3",
+    "scipy>=1.15,<2",
+    "polars>=1.20,<2",
+    "duckdb>=1.2,<2",
+    "pyarrow>=19,<25",
+]
+ml = [
+    "scikit-learn>=1.6,<2",
+    "lightgbm>=4.6,<5",
+    "xgboost>=3,<4",
+    "torch>=2.6,<3",
+]
+gnn = ["torch>=2.6,<3", "torch-geometric>=2.6,<3"]
+copilot = [
+    "langgraph>=1,<2",
+    "qdrant-client>=1.13,<2",
+    "sentence-transformers>=3.4,<6",
+    "openai>=1.60,<3",
+]
+# Reserved for a later sprint. MLflow is deliberately not installed or locked yet.
+mlops = []
+
+[tool.uv]
+required-version = ">=0.10.4"
+default-groups = ["dev"]
+environments = [
+    "sys_platform == 'darwin' and platform_machine == 'arm64'",
+    "sys_platform == 'linux' and platform_machine == 'x86_64'",
+    "sys_platform == 'linux' and platform_machine == 'aarch64'",
+]
+required-environments = ["sys_platform == 'darwin' and platform_machine == 'arm64'"]
+
+[tool.setuptools]
+package-dir = { "" = "packages/energy_engine/src" }
+
+[tool.setuptools.packages.find]
+where = ["packages/energy_engine/src"]
+include = ["flexigrid*"]
+
+[tool.setuptools.package-data]
+flexigrid = ["py.typed"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["packages/energy_engine/src", "services"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-config --strict-markers --cov=flexigrid --cov-branch --cov-report=term-missing"
+filterwarnings = ["error"]
+
+[tool.coverage.run]
+source = ["flexigrid"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 95
+
+[tool.mypy]
+python_version = "3.12"
+files = ["packages/energy_engine/src"]
+strict = true
+pretty = true
